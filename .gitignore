@@ -1,0 +1,9 @@
+.venv/
+target/
+dbt_packages/
+logs/
+.env
+.user.yml
+*.p8
+*.pem
+.DS_Store

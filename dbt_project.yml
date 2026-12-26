@@ -1,0 +1,15 @@
+name: ecommerce_dbt
+version: "1.0.0"
+config-version: 2
+
+# Must match the top-level name in profiles.yml
+profile: ecommerce_dbt
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+analysis-paths: ["analyses"]
+
+# Folders that "dbt clean" deletes
+clean-targets: ["target", "dbt_packages"]
