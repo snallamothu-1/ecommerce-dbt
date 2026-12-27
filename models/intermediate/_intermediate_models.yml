@@ -124,3 +124,15 @@ models:
       - name: calendar_date
         description: Primary key.
         data_tests: [unique, not_null]
+
+  - name: int_order_load_times
+    description: >
+      When anything about an order last arrived - the order itself, its items, payments or refunds.
+      Used by fct_orders to find orders to reprocess. Grain - one row per order.
+    columns:
+      - name: order_id
+        description: Primary key.
+        data_tests: [unique, not_null]
+      - name: last_loaded_at
+        description: Latest load time across the order, its items, payments and refunds.
+        data_tests: [not_null]

@@ -35,6 +35,9 @@ models:
         data_tests: [not_null]
       - name: updated_at
         description: Date and time the order last changed (UTC).
+      - name: loaded_at
+        description: When this row arrived in the warehouse. Can be much later than the event itself.
+        data_tests: [not_null]
 
   - name: stg_customers
     description: Cleaned customers. Grain - one row per customer.
@@ -113,6 +116,9 @@ models:
       - name: discount_amount
         description: Discount for the whole line, not per unit.
         data_tests: [not_null]
+      - name: loaded_at
+        description: When this row arrived in the warehouse. Can be much later than the event itself.
+        data_tests: [not_null]
 
   - name: stg_payments
     description: Cleaned payment attempts. Grain - one row per attempt, including failed attempts.
@@ -150,6 +156,9 @@ models:
       - name: payment_amount
         description: Amount attempted. Money was collected only if payment_status is success.
         data_tests: [not_null]
+      - name: loaded_at
+        description: When this row arrived in the warehouse. Can be much later than the event itself.
+        data_tests: [not_null]
 
   - name: stg_refunds
     description: Cleaned refunds. Grain - one row per refund. An order can have several.
@@ -180,3 +189,6 @@ models:
           - accepted_values:
               arguments:
                 values: [damaged, late_delivery, not_as_described, changed_mind, order_cancelled]
+      - name: loaded_at
+        description: When this row arrived in the warehouse. Can be much later than the event itself.
+        data_tests: [not_null]

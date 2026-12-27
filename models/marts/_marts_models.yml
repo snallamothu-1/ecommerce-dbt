@@ -114,7 +114,7 @@ models:
 
   - name: fct_orders
     description: >
-      Orders with sales, refunds and payments side by side. Grain - one row per order, including cancelled orders.
+      Orders with sales, refunds and payments side by side. Grain - one row per order, including cancelled orders. Incremental - each run reprocesses only orders with newly arrived data. Rows deleted from the raw tables are not detected; run a full refresh for that.
     columns:
       - name: order_id
         description: Primary key.
@@ -175,6 +175,9 @@ models:
         data_tests: [not_null]
       - name: updated_at
         description: Date and time the order last changed (UTC).
+        data_tests: [not_null]
+      - name: last_loaded_at
+        description: When anything about the order last arrived in the warehouse. Decides which orders an incremental run reprocesses.
         data_tests: [not_null]
 
   - name: rpt_daily_sales

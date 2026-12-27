@@ -14,7 +14,8 @@ cleaned as (
         lower(trim(status)) as order_status,
         lower(trim(status)) = 'cancelled' as is_cancelled,
         order_total,
-        to_timestamp_ntz(updated_at, 'YYYY-MM-DD HH24:MI:SS') as updated_at
+        to_timestamp_ntz(updated_at, 'YYYY-MM-DD HH24:MI:SS') as updated_at,
+        to_timestamp_ntz(loaded_at, 'YYYY-MM-DD HH24:MI:SS') as loaded_at
     from source
 
 )

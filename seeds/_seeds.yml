@@ -16,19 +16,19 @@ seeds:
   - name: raw_orders
     description: Synthetic orders, one row per order.
     config:
-      column_types: {id: integer, customer_id: integer, order_ts: varchar, status: varchar, order_total: "number(10,2)", updated_at: varchar}
+      column_types: {id: integer, customer_id: integer, order_ts: varchar, status: varchar, order_total: "number(10,2)", updated_at: varchar, loaded_at: varchar}
 
   - name: raw_order_items
     description: Synthetic order lines, one row per product within an order.
     config:
-      column_types: {id: integer, order_id: integer, product_id: integer, quantity: integer, unit_price: "number(10,2)", discount_amount: "number(10,2)"}
+      column_types: {id: integer, order_id: integer, product_id: integer, quantity: integer, unit_price: "number(10,2)", discount_amount: "number(10,2)", loaded_at: varchar}
 
   - name: raw_payments
     description: Synthetic payment attempts, one row per attempt, including failures.
     config:
-      column_types: {id: integer, order_id: integer, payment_ts: varchar, method: varchar, status: varchar, amount: "number(10,2)"}
+      column_types: {id: integer, order_id: integer, payment_ts: varchar, method: varchar, status: varchar, amount: "number(10,2)", loaded_at: varchar}
 
   - name: raw_refunds
     description: Synthetic refunds, one row per refund. An order can have several.
     config:
-      column_types: {id: integer, order_id: integer, refund_ts: varchar, amount: "number(10,2)", reason: varchar}
+      column_types: {id: integer, order_id: integer, refund_ts: varchar, amount: "number(10,2)", reason: varchar, loaded_at: varchar}

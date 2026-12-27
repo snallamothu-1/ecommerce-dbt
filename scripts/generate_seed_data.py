@@ -17,6 +17,9 @@ START, END = date(2026, 7, 1), date(2026, 9, 30)
 ZERO_SALES_DATES = {date(2026, 7, 4), date(2026, 7, 19), date(2026, 8, 9),
                     date(2026, 8, 23), date(2026, 9, 7)}
 
+# When this first batch "arrived". Loading tools normally add this to every row.
+LOADED_AT = "2026-10-14 02:00:00"
+
 
 def money(x):
     return Decimal(x).quantize(Decimal("0.01"), ROUND_HALF_UP)
@@ -28,6 +31,10 @@ def messy(text):
 
 def ts(value):
     return value.strftime("%Y-%m-%d %H:%M:%S")
+
+
+def stamp(rows):
+    return [row + [LOADED_AT] for row in rows]
 
 
 def write(name, header, rows):
@@ -138,7 +145,7 @@ for n in range(150):
 
 write("raw_customers", ["id", "first_name", "last_name", "email", "city", "state", "signup_date"], customers)
 write("raw_products", ["id", "name", "category", "list_price", "is_active"], products)
-write("raw_orders", ["id", "customer_id", "order_ts", "status", "order_total", "updated_at"], orders)
-write("raw_order_items", ["id", "order_id", "product_id", "quantity", "unit_price", "discount_amount"], items)
-write("raw_payments", ["id", "order_id", "payment_ts", "method", "status", "amount"], payments)
-write("raw_refunds", ["id", "order_id", "refund_ts", "amount", "reason"], refunds)
+write("raw_orders", ["id", "customer_id", "order_ts", "status", "order_total", "updated_at", "loaded_at"], stamp(orders))
+write("raw_order_items", ["id", "order_id", "product_id", "quantity", "unit_price", "discount_amount", "loaded_at"], stamp(items))
+write("raw_payments", ["id", "order_id", "payment_ts", "method", "status", "amount", "loaded_at"], stamp(payments))
+write("raw_refunds", ["id", "order_id", "refund_ts", "amount", "reason", "loaded_at"], stamp(refunds))

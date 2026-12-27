@@ -12,7 +12,8 @@ cleaned as (
         to_timestamp_ntz(refund_ts, 'YYYY-MM-DD HH24:MI:SS') as refunded_at,
         to_date(refund_ts, 'YYYY-MM-DD HH24:MI:SS') as refund_date,
         amount as refund_amount,
-        lower(trim(reason)) as refund_reason
+        lower(trim(reason)) as refund_reason,
+        to_timestamp_ntz(loaded_at, 'YYYY-MM-DD HH24:MI:SS') as loaded_at
     from source
 
 )

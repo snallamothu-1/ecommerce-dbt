@@ -12,7 +12,8 @@ cleaned as (
         product_id,
         quantity,
         unit_price,
-        discount_amount
+        discount_amount,
+        to_timestamp_ntz(loaded_at, 'YYYY-MM-DD HH24:MI:SS') as loaded_at
     from source
 
 )
