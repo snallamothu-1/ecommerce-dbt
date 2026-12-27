@@ -1,0 +1,16 @@
+id,name,category,list_price,is_active
+101,Wireless Mouse,electronics,24.99,true
+102,Mechanical Keyboard, electronics ,79.99,true
+103,USB-C Hub,ELECTRONICS,39.50,true
+104,Noise Cancelling Headphones,Electronics,149.00,true
+105,Ceramic Mug,home & kitchen,12.50,true
+106,Chef Knife,home & kitchen,45.00,true
+107,Cutting Board,Home & kitchen,28.75,true
+108,Cotton T-Shirt,Clothing,18.00,true
+109,Hooded Sweatshirt,CLOTHING,48.00,true
+110,Running Socks,clothing,9.99,true
+111,Yoga Mat,Sports,32.00,true
+112,Water Bottle, sports ,21.25,true
+113,Resistance Bands, sports ,15.99,true
+114,Notebook Set,office,11.49,true
+115,Desk Lamp, office ,36.00,false

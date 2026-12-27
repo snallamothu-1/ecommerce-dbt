@@ -7,9 +7,13 @@ set -a
 source ./.env
 set +a
 
-# Ask for the key passphrase without showing it; it lasts until this terminal closes
-printf "Key passphrase: "
-read -rs DBT_ENV_SECRET_KEY_PASSPHRASE
+# Use the key passphrase saved in the macOS Keychain, or ask for it if there is none.
+# To save it once:  security add-generic-password -U -a "$USER" -s ecommerce_dbt_key -w
+DBT_ENV_SECRET_KEY_PASSPHRASE="$(security find-generic-password -a "$USER" -s ecommerce_dbt_key -w 2>/dev/null)"
+if [ -z "$DBT_ENV_SECRET_KEY_PASSPHRASE" ]; then
+  printf "Key passphrase: "
+  read -rs DBT_ENV_SECRET_KEY_PASSPHRASE
+  echo
+fi
 export DBT_ENV_SECRET_KEY_PASSPHRASE
-echo
 echo "Ready. Try: dbt debug"

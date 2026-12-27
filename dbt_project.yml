@@ -13,3 +13,8 @@ analysis-paths: ["analyses"]
 
 # Folders that "dbt clean" deletes
 clean-targets: ["target", "dbt_packages"]
+
+# Load seeds into their own schema: DBT_DEV_RAW
+seeds:
+  ecommerce_dbt:
+    +schema: raw
