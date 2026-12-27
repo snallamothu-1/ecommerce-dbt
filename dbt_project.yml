@@ -18,3 +18,10 @@ clean-targets: ["target", "dbt_packages"]
 seeds:
   ecommerce_dbt:
     +schema: raw
+
+# Staging models are views in their own schema: DBT_DEV_STAGING
+models:
+  ecommerce_dbt:
+    staging:
+      +materialized: view
+      +schema: staging

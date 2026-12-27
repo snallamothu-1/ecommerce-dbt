@@ -1,0 +1,20 @@
+version: 2
+
+sources:
+  - name: ecommerce_raw
+    description: Raw e-commerce data. Loaded by dbt seed here; an ingestion tool would load it in production.
+    database: ECOMMERCE_ANALYTICS
+    schema: "{{ target.schema }}_raw"
+    tables:
+      - name: raw_orders
+        description: One row per order, exactly as loaded.
+      - name: raw_customers
+        description: One row per customer, exactly as loaded.
+      - name: raw_products
+        description: One row per product, exactly as loaded.
+      - name: raw_order_items
+        description: One row per product line within an order, exactly as loaded.
+      - name: raw_payments
+        description: One row per payment attempt, including failed attempts.
+      - name: raw_refunds
+        description: One row per refund. An order can have several.

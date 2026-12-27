@@ -1,0 +1,179 @@
+version: 2
+
+models:
+  - name: stg_orders
+    description: Cleaned orders. Grain - one row per order, including cancelled orders.
+    columns:
+      - name: order_id
+        description: Primary key.
+        data_tests: [unique, not_null]
+      - name: customer_id
+        description: Customer who placed the order.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_customers')
+                field: customer_id
+      - name: ordered_at
+        description: Date and time the order was placed (UTC).
+        data_tests: [not_null]
+      - name: order_date
+        description: Calendar date the order was placed (UTC).
+      - name: order_status
+        description: Order status in lowercase with stray spaces removed.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [placed, shipped, completed, cancelled]
+      - name: order_total
+        description: Order value after line discounts, as recorded by the shop.
+        data_tests: [not_null]
+      - name: updated_at
+        description: Date and time the order last changed (UTC).
+
+  - name: stg_customers
+    description: Cleaned customers. Grain - one row per customer.
+    columns:
+      - name: customer_id
+        description: Primary key.
+        data_tests: [unique, not_null]
+      - name: first_name
+        description: Customer first name.
+      - name: last_name
+        description: Customer last name.
+      - name: customer_name
+        description: First and last name together.
+      - name: email
+        description: Email address in lowercase.
+        data_tests: [unique, not_null]
+      - name: city
+        description: Home city.
+      - name: state_code
+        description: Two-letter US state code in uppercase.
+      - name: signup_date
+        description: Date the customer signed up.
+        data_tests: [not_null]
+
+  - name: stg_products
+    description: Cleaned products. Grain - one row per product.
+    columns:
+      - name: product_id
+        description: Primary key.
+        data_tests: [unique, not_null]
+      - name: product_name
+        description: Product name.
+        data_tests: [not_null]
+      - name: category
+        description: Product category in lowercase.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [electronics, home & kitchen, clothing, sports, office]
+      - name: list_price
+        description: Current catalogue price. The price actually charged is on the order item.
+        data_tests: [not_null]
+      - name: is_active
+        description: True if the product can still be sold.
+        data_tests: [not_null]
+
+  - name: stg_order_items
+    description: Cleaned order lines. Grain - one row per product within an order.
+    columns:
+      - name: order_item_id
+        description: Primary key.
+        data_tests: [unique, not_null]
+      - name: order_id
+        description: Order this line belongs to.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_orders')
+                field: order_id
+      - name: product_id
+        description: Product that was ordered.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_products')
+                field: product_id
+      - name: quantity
+        description: Units ordered.
+        data_tests: [not_null]
+      - name: unit_price
+        description: Price per unit at the time of the order.
+        data_tests: [not_null]
+      - name: discount_amount
+        description: Discount for the whole line, not per unit.
+        data_tests: [not_null]
+
+  - name: stg_payments
+    description: Cleaned payment attempts. Grain - one row per attempt, including failed attempts.
+    columns:
+      - name: payment_id
+        description: Primary key.
+        data_tests: [unique, not_null]
+      - name: order_id
+        description: Order being paid for.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_orders')
+                field: order_id
+      - name: attempted_at
+        description: Date and time of the attempt (UTC).
+        data_tests: [not_null]
+      - name: payment_date
+        description: Calendar date of the attempt (UTC).
+      - name: payment_method
+        description: How the customer paid.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [credit_card, paypal, gift_card]
+      - name: payment_status
+        description: Result of the attempt.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [success, failed]
+      - name: payment_amount
+        description: Amount attempted. Money was collected only if payment_status is success.
+        data_tests: [not_null]
+
+  - name: stg_refunds
+    description: Cleaned refunds. Grain - one row per refund. An order can have several.
+    columns:
+      - name: refund_id
+        description: Primary key.
+        data_tests: [unique, not_null]
+      - name: order_id
+        description: Order being refunded.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_orders')
+                field: order_id
+      - name: refunded_at
+        description: Date and time the refund was issued (UTC).
+        data_tests: [not_null]
+      - name: refund_date
+        description: Calendar date the refund was issued (UTC).
+      - name: refund_amount
+        description: Amount returned to the customer.
+        data_tests: [not_null]
+      - name: refund_reason
+        description: Why the refund was given.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [damaged, late_delivery, not_as_described, changed_mind, order_cancelled]
