@@ -176,3 +176,88 @@ models:
       - name: updated_at
         description: Date and time the order last changed (UTC).
         data_tests: [not_null]
+
+  - name: rpt_daily_sales
+    description: >
+      Daily sales report. Grain - one row per calendar date, including dates with no orders. Sales count on the order date, refunds on the refund date and payments on the payment date, so net sales can be negative on a day.
+    columns:
+      - name: report_date
+        description: Primary key. Calendar date (UTC).
+        data_tests: [unique, not_null]
+      - name: report_month
+        description: First day of the month, for monthly totals.
+        data_tests: [not_null]
+      - name: order_count
+        description: Orders placed that day, excluding cancelled orders.
+        data_tests: [not_null]
+      - name: cancelled_order_count
+        description: Orders placed that day that were later cancelled.
+        data_tests: [not_null]
+      - name: units_sold
+        description: Units on orders that were not cancelled.
+        data_tests: [not_null]
+      - name: sales_amount
+        description: Sales after discounts, excluding cancelled orders.
+        data_tests: [not_null]
+      - name: sales_refund_amount
+        description: Refunds given that day on orders that counted as sales, whenever they were placed.
+        data_tests: [not_null]
+      - name: net_sales_amount
+        description: Sales minus sales refunds.
+        data_tests: [not_null]
+      - name: average_order_value
+        description: Sales divided by order count. Null when there were no orders. Do not average this over a month; divide total sales by total orders.
+      - name: amount_collected
+        description: Successful payments received that day. This is cash collected, not sales.
+        data_tests: [not_null]
+      - name: cancellation_refund_amount
+        description: Money returned that day on cancelled orders. Does not affect net sales.
+        data_tests: [not_null]
+
+  - name: rpt_customer_summary
+    description: >
+      Lifetime totals for each customer. Grain - one row per customer, including customers who have never ordered.
+    columns:
+      - name: customer_id
+        description: Primary key.
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_customers')
+                field: customer_id
+      - name: customer_name
+        description: First and last name together.
+        data_tests: [not_null]
+      - name: city
+        description: Home city.
+      - name: state_code
+        description: Two-letter US state code.
+      - name: signup_date
+        description: Date the customer signed up.
+        data_tests: [not_null]
+      - name: order_count
+        description: Orders excluding cancelled orders.
+        data_tests: [not_null]
+      - name: cancelled_order_count
+        description: Cancelled orders.
+        data_tests: [not_null]
+      - name: sales_amount
+        description: Sales after discounts, excluding cancelled orders.
+        data_tests: [not_null]
+      - name: sales_refund_amount
+        description: Refunds that reduce net sales.
+        data_tests: [not_null]
+      - name: net_sales_amount
+        description: Sales minus sales refunds.
+        data_tests: [not_null]
+      - name: average_order_value
+        description: Sales divided by order count. Null if the customer has no counted orders.
+      - name: first_order_date
+        description: Date of the first order that was not cancelled. Null if there is none.
+      - name: last_order_date
+        description: Date of the latest order that was not cancelled. Null if there is none.
+      - name: is_repeat_customer
+        description: True if the customer has 2 or more orders that were not cancelled.
+        data_tests: [not_null]

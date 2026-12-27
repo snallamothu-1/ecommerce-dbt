@@ -19,6 +19,22 @@ models:
       - name: sales_amount
         description: Line amount, or zero if the order was cancelled.
         data_tests: [not_null]
+      - name: order_id
+        description: Order this line belongs to.
+      - name: product_id
+        description: Product ordered.
+      - name: customer_id
+        description: Customer who placed the order.
+      - name: order_date
+        description: Calendar date the order was placed (UTC).
+      - name: is_cancelled
+        description: True if the order was cancelled.
+      - name: quantity
+        description: Units ordered, including on cancelled orders.
+      - name: unit_price
+        description: Price per unit at the time of the order.
+      - name: discount_amount
+        description: Discount for the whole line.
 
   - name: int_refunds_classified
     description: Refunds split by whether they reduce net sales. Grain - one row per refund.
@@ -32,6 +48,16 @@ models:
       - name: cancellation_refund_amount
         description: Refund on a cancelled order. Does not reduce net sales, because the sale was never counted.
         data_tests: [not_null]
+      - name: order_id
+        description: Order being refunded.
+      - name: refunded_at
+        description: Date and time the refund was given (UTC).
+      - name: refund_date
+        description: Calendar date the refund was given (UTC).
+      - name: refund_reason
+        description: Why the refund was given.
+      - name: refund_amount
+        description: Amount returned to the customer.
 
   - name: int_order_item_totals
     description: Order items added up. Grain - one row per order.
@@ -45,6 +71,14 @@ models:
       - name: sales_amount
         description: Sales for the order. Zero if cancelled.
         data_tests: [not_null]
+      - name: item_count
+        description: Number of product lines.
+      - name: total_quantity
+        description: Units ordered, including on cancelled orders.
+      - name: gross_amount
+        description: Order value before discounts.
+      - name: discount_amount
+        description: Total discount on the order.
 
   - name: int_order_payments
     description: Payment attempts added up. Grain - one row per order with at least one attempt.
@@ -55,6 +89,12 @@ models:
       - name: amount_collected
         description: Sum of successful payments only.
         data_tests: [not_null]
+      - name: payment_attempt_count
+        description: Number of payment attempts, including failures.
+      - name: successful_payment_count
+        description: Number of successful payments. More than one means the payment was split.
+      - name: failed_payment_count
+        description: Number of failed payment attempts.
 
   - name: int_order_refunds
     description: Refunds added up. Grain - one row per order with at least one refund.
@@ -68,3 +108,19 @@ models:
       - name: sales_refund_amount
         description: Refunds that reduce net sales.
         data_tests: [not_null]
+      - name: refund_count
+        description: Number of refunds on the order.
+      - name: cancellation_refund_amount
+        description: Money returned because the order was cancelled. Does not reduce net sales.
+      - name: first_refund_date
+        description: Date of the first refund.
+      - name: last_refund_date
+        description: Date of the latest refund.
+
+  - name: int_calendar_dates
+    description: >
+      Every date from the first to the last order, payment or refund. Grain - one row per calendar date.
+    columns:
+      - name: calendar_date
+        description: Primary key.
+        data_tests: [unique, not_null]
