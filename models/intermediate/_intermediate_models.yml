@@ -1,0 +1,70 @@
+version: 2
+
+models:
+  - name: int_order_items_priced
+    description: Order items with amounts calculated. Grain - one row per order item.
+    columns:
+      - name: order_item_id
+        description: Primary key.
+        data_tests: [unique, not_null]
+      - name: gross_amount
+        description: Quantity x unit price, before discount.
+        data_tests: [not_null]
+      - name: line_amount
+        description: Gross amount minus discount, whether or not the order was cancelled.
+        data_tests: [not_null]
+      - name: units_sold
+        description: Quantity, or zero if the order was cancelled.
+        data_tests: [not_null]
+      - name: sales_amount
+        description: Line amount, or zero if the order was cancelled.
+        data_tests: [not_null]
+
+  - name: int_refunds_classified
+    description: Refunds split by whether they reduce net sales. Grain - one row per refund.
+    columns:
+      - name: refund_id
+        description: Primary key.
+        data_tests: [unique, not_null]
+      - name: sales_refund_amount
+        description: Refund on an order that counted as a sale. Reduces net sales.
+        data_tests: [not_null]
+      - name: cancellation_refund_amount
+        description: Refund on a cancelled order. Does not reduce net sales, because the sale was never counted.
+        data_tests: [not_null]
+
+  - name: int_order_item_totals
+    description: Order items added up. Grain - one row per order.
+    columns:
+      - name: order_id
+        description: Primary key.
+        data_tests: [unique, not_null]
+      - name: items_total
+        description: Sum of line amounts. Must equal order_total.
+        data_tests: [not_null]
+      - name: sales_amount
+        description: Sales for the order. Zero if cancelled.
+        data_tests: [not_null]
+
+  - name: int_order_payments
+    description: Payment attempts added up. Grain - one row per order with at least one attempt.
+    columns:
+      - name: order_id
+        description: Primary key.
+        data_tests: [unique, not_null]
+      - name: amount_collected
+        description: Sum of successful payments only.
+        data_tests: [not_null]
+
+  - name: int_order_refunds
+    description: Refunds added up. Grain - one row per order with at least one refund.
+    columns:
+      - name: order_id
+        description: Primary key.
+        data_tests: [unique, not_null]
+      - name: total_refund_amount
+        description: All money returned for the order.
+        data_tests: [not_null]
+      - name: sales_refund_amount
+        description: Refunds that reduce net sales.
+        data_tests: [not_null]

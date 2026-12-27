@@ -1,0 +1,178 @@
+version: 2
+
+models:
+  - name: dim_customers
+    description: >
+      Customer details for breaking down reports by person or location.
+      Grain - one row per customer, including customers who have never ordered.
+      Holds no sales totals; those are in rpt_customer_summary.
+    columns:
+      - name: customer_id
+        description: Primary key.
+        data_tests: [unique, not_null]
+      - name: customer_name
+        description: First and last name together.
+        data_tests: [not_null]
+      - name: first_name
+        description: Customer first name.
+      - name: last_name
+        description: Customer last name.
+      - name: email
+        description: Email address in lowercase.
+        data_tests: [unique, not_null]
+      - name: city
+        description: Home city.
+      - name: state_code
+        description: Two-letter US state code.
+      - name: signup_date
+        description: Date the customer signed up.
+        data_tests: [not_null]
+
+  - name: dim_products
+    description: >
+      Product details for breaking down reports by product or category.
+      Grain - one row per product, including inactive products and products never sold.
+    columns:
+      - name: product_id
+        description: Primary key.
+        data_tests: [unique, not_null]
+      - name: product_name
+        description: Product name.
+        data_tests: [not_null]
+      - name: category
+        description: Product category in title case, ready for reports.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [Electronics, Home & Kitchen, Clothing, Sports, Office]
+      - name: list_price
+        description: Current catalogue price. Use the order item price for past sales.
+        data_tests: [not_null]
+      - name: is_active
+        description: True if the product can still be sold.
+        data_tests: [not_null]
+
+  - name: fct_order_items
+    description: >
+      Order lines for product and category reporting. Grain - one row per product line within an order. Has no refunds, because refunds are recorded per order and there is no rule for splitting them between products.
+    columns:
+      - name: order_item_id
+        description: Primary key.
+        data_tests: [unique, not_null]
+      - name: order_id
+        description: Order this line belongs to.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('fct_orders')
+                field: order_id
+      - name: product_id
+        description: Product ordered.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_products')
+                field: product_id
+      - name: customer_id
+        description: Customer who placed the order.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_customers')
+                field: customer_id
+      - name: order_date
+        description: Calendar date the order was placed (UTC).
+        data_tests: [not_null]
+      - name: is_cancelled
+        description: True if the order was cancelled.
+        data_tests: [not_null]
+      - name: quantity
+        description: Units ordered, including on cancelled orders.
+        data_tests: [not_null]
+      - name: unit_price
+        description: Price per unit at the time of the order.
+        data_tests: [not_null]
+      - name: gross_amount
+        description: Quantity x unit price, before discount.
+        data_tests: [not_null]
+      - name: discount_amount
+        description: Discount for the whole line.
+        data_tests: [not_null]
+      - name: line_amount
+        description: Gross amount minus discount, including on cancelled orders.
+        data_tests: [not_null]
+      - name: units_sold
+        description: Quantity, or zero if the order was cancelled.
+        data_tests: [not_null]
+      - name: sales_amount
+        description: Line amount, or zero if the order was cancelled.
+        data_tests: [not_null]
+
+  - name: fct_orders
+    description: >
+      Orders with sales, refunds and payments side by side. Grain - one row per order, including cancelled orders.
+    columns:
+      - name: order_id
+        description: Primary key.
+        data_tests: [unique, not_null]
+      - name: customer_id
+        description: Customer who placed the order.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_customers')
+                field: customer_id
+      - name: ordered_at
+        description: Date and time the order was placed (UTC).
+        data_tests: [not_null]
+      - name: order_date
+        description: Calendar date the order was placed (UTC).
+        data_tests: [not_null]
+      - name: order_status
+        description: Current order status.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [placed, shipped, completed, cancelled]
+      - name: is_cancelled
+        description: True if the order was cancelled. Leave these out when counting orders for average order value.
+        data_tests: [not_null]
+      - name: item_count
+        description: Number of product lines.
+        data_tests: [not_null]
+      - name: total_quantity
+        description: Units ordered, including on cancelled orders.
+        data_tests: [not_null]
+      - name: order_total
+        description: Order value after discounts, including on cancelled orders.
+        data_tests: [not_null]
+      - name: sales_amount
+        description: Order value after discounts, or zero if cancelled.
+        data_tests: [not_null]
+      - name: sales_refund_amount
+        description: All refunds so far that reduce net sales, whatever date they were given.
+        data_tests: [not_null]
+      - name: net_sales_amount
+        description: Sales minus sales refunds so far. For net sales by date use rpt_daily_sales, which counts refunds on the refund date.
+        data_tests: [not_null]
+      - name: cancellation_refund_amount
+        description: Money returned on a cancelled order. Does not affect net sales.
+        data_tests: [not_null]
+      - name: amount_collected
+        description: Successful payments. This is cash collected, not sales.
+        data_tests: [not_null]
+      - name: payment_attempt_count
+        description: Number of payment attempts, including failures.
+        data_tests: [not_null]
+      - name: failed_payment_count
+        description: Number of failed payment attempts.
+        data_tests: [not_null]
+      - name: updated_at
+        description: Date and time the order last changed (UTC).
+        data_tests: [not_null]
